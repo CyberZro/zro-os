@@ -1,0 +1,8 @@
+[Unit]
+Description=CyberZro backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/zro backup run
+Nice=10
+IOSchedulingClass=idle

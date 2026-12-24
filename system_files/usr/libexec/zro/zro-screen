@@ -1,0 +1,3 @@
+#!/usr/bin/bash
+# Starts screen control for the assistant. Only used when it is switched on in Settings.
+exec "$HOME/.local/share/zro-tools/node_modules/.bin/computer-use-linux" mcp

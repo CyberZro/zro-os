@@ -1,0 +1,25 @@
+{
+  "feeds": [
+    {"name": "CISA exploited list", "topic": "cybersecurity", "kind": "kev", "hours": 72, "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"},
+    {"name": "CISA advisories", "topic": "cybersecurity", "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml"},
+    {"name": "BleepingComputer", "topic": "cybersecurity", "url": "https://www.bleepingcomputer.com/feed/"},
+    {"name": "The Hacker News", "topic": "cybersecurity", "url": "https://feeds.feedburner.com/TheHackersNews"},
+    {"name": "Krebs on Security", "topic": "cybersecurity", "hours": 72, "url": "https://krebsonsecurity.com/feed/"},
+    {"name": "SANS ISC", "topic": "cybersecurity", "url": "https://isc.sans.edu/rssfeed_full.xml"},
+    {"name": "Schneier on Security", "topic": "cybersecurity", "hours": 48, "url": "https://www.schneier.com/feed/atom/"},
+    {"name": "Embrace The Red", "topic": "cybersecurity", "hours": 168, "url": "https://embracethered.com/blog/index.xml"},
+    {"name": "OpenAI", "topic": "ai", "hours": 72, "url": "https://openai.com/news/rss.xml"},
+    {"name": "Google AI", "topic": "ai", "hours": 72, "url": "https://blog.google/technology/ai/rss/"},
+    {"name": "Google DeepMind", "topic": "ai", "hours": 72, "url": "https://deepmind.google/blog/rss.xml"},
+    {"name": "Hugging Face", "topic": "ai", "hours": 48, "url": "https://huggingface.co/blog/feed.xml"},
+    {"name": "Simon Willison", "topic": "ai", "hours": 48, "url": "https://simonwillison.net/atom/everything/"},
+    {"name": "Ollama", "topic": "ai", "hours": 168, "url": "https://ollama.com/blog/rss.xml"},
+    {"name": "Claude Code releases", "prefix": "Claude Code", "topic": "ai", "hours": 48, "url": "https://github.com/anthropics/claude-code/releases.atom"},
+    {"name": "Codex releases", "prefix": "Codex", "topic": "ai", "hours": 48, "url": "https://github.com/openai/codex/releases.atom"},
+    {"name": "GitHub changelog", "topic": "github", "hours": 48, "url": "https://github.blog/changelog/feed/"},
+    {"name": "GitHub blog", "topic": "github", "hours": 72, "url": "https://github.blog/feed/"},
+    {"name": "New repos: AI agents", "topic": "github", "kind": "github", "hours": 192, "url": "https://api.github.com/search/repositories?q=topic:ai-agents+stars:%3E100+created:%3E{week_ago}&sort=stars&per_page=6"},
+    {"name": "New repos: security", "topic": "github", "kind": "github", "hours": 192, "url": "https://api.github.com/search/repositories?q=topic:security+stars:%3E100+created:%3E{week_ago}&sort=stars&per_page=6"},
+    {"name": "New repos: all", "topic": "github", "kind": "github", "hours": 192, "url": "https://api.github.com/search/repositories?q=stars:%3E100+created:%3E{week_ago}&sort=stars&per_page=6"}
+  ]
+}

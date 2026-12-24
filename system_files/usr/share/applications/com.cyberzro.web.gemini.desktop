@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Gemini
+Comment=Google AI
+Exec=flatpak run com.brave.Browser --app=https://gemini.google.com/app
+Icon=internet-web-browser
+Terminal=false
+Categories=Network;

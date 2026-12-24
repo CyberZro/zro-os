@@ -1,0 +1,265 @@
+{
+ "apps": [
+  {
+   "id": "claude-code",
+   "name": "Claude Code",
+   "group": "AI",
+   "source": "homebrew",
+   "about": "Anthropic coding agent. Also the engine behind Zro",
+   "ref": "claude-code",
+   "cask": true,
+   "day_one": true
+  },
+  {
+   "id": "codex",
+   "name": "Codex",
+   "group": "AI",
+   "source": "homebrew",
+   "about": "OpenAI coding agent",
+   "ref": "codex",
+   "cask": true,
+   "day_one": true
+  },
+  {
+   "id": "antigravity-cli",
+   "name": "Antigravity CLI",
+   "group": "AI",
+   "source": "homebrew",
+   "about": "Google coding agent for the terminal",
+   "ref": "antigravity-cli",
+   "cask": true,
+   "day_one": true
+  },
+  {
+   "id": "antigravity",
+   "name": "Antigravity",
+   "group": "AI",
+   "source": "homebrew",
+   "about": "Google agent app",
+   "ref": "ublue-os/tap/antigravity-linux",
+   "cask": true,
+   "day_one": true
+  },
+  {
+   "id": "claude-desktop",
+   "name": "Claude",
+   "group": "AI",
+   "source": "homebrew",
+   "about": "Claude desktop app, repackaged from Anthropic's Ubuntu package. Not officially supported on Fedora",
+   "ref": "ublue-os/experimental-tap/claude-desktop-linux",
+   "cask": true,
+   "day_one": true
+  },
+  {
+   "id": "chatgpt",
+   "name": "ChatGPT",
+   "group": "AI",
+   "source": "homebrew",
+   "about": "ChatGPT desktop app, a preview version on Linux",
+   "ref": "ublue-os/experimental-tap/chatgpt-linux",
+   "cask": true,
+   "day_one": true
+  },
+  {
+   "id": "gemini",
+   "name": "Gemini",
+   "group": "AI",
+   "source": "web",
+   "about": "Opens in its own window",
+   "url": "https://gemini.google.com/app",
+   "day_one": true
+  },
+  {
+   "id": "make",
+   "name": "Make",
+   "group": "AI",
+   "source": "web",
+   "about": "Automation. Opens in its own window",
+   "url": "https://www.make.com/en/login",
+   "day_one": true
+  },
+  {
+   "id": "n8n",
+   "name": "n8n",
+   "group": "AI",
+   "source": "service",
+   "about": "Automation that runs free on this PC. Start it when you need it",
+   "ref": "zro-n8n",
+   "url": "http://localhost:5678"
+  },
+  {
+   "id": "vscodium",
+   "name": "VSCodium",
+   "group": "Code",
+   "source": "homebrew",
+   "about": "Code editor without Microsoft tracking",
+   "ref": "ublue-os/tap/vscodium-linux",
+   "cask": true,
+   "day_one": true
+  },
+  {
+   "id": "bruno",
+   "name": "Bruno",
+   "group": "Code",
+   "source": "flathub",
+   "about": "API client that keeps requests as files",
+   "ref": "com.usebruno.Bruno"
+  },
+  {
+   "id": "postman",
+   "name": "Postman",
+   "group": "Code",
+   "source": "flathub",
+   "about": "API client",
+   "ref": "com.getpostman.Postman"
+  },
+  {
+   "id": "dbeaver",
+   "name": "DBeaver",
+   "group": "Code",
+   "source": "flathub",
+   "about": "Database browser",
+   "ref": "io.dbeaver.DBeaverCommunity"
+  },
+  {
+   "id": "brave",
+   "name": "Brave",
+   "group": "Web",
+   "source": "flathub",
+   "about": "Main browser. Also shows the Command Center",
+   "ref": "com.brave.Browser",
+   "day_one": true
+  },
+  {
+   "id": "firefox",
+   "name": "Firefox",
+   "group": "Web",
+   "source": "flathub",
+   "about": "Second browser, useful for testing",
+   "ref": "org.mozilla.firefox"
+  },
+  {
+   "id": "mullvad-browser",
+   "name": "Mullvad Browser",
+   "group": "Web",
+   "source": "flathub",
+   "about": "Tor Browser privacy without the Tor network",
+   "ref": "net.mullvad.MullvadBrowser"
+  },
+  {
+   "id": "tor",
+   "name": "Tor Browser",
+   "group": "Web",
+   "source": "flathub",
+   "about": "For when you need extra privacy",
+   "ref": "org.torproject.torbrowser-launcher",
+   "day_one": true
+  },
+  {
+   "id": "atomic-mail",
+   "name": "Atomic Mail",
+   "group": "Work",
+   "source": "web",
+   "about": "Your email. Opens in its own window",
+   "url": "https://atomicmail.io/app",
+   "day_one": true
+  },
+  {
+   "id": "signal",
+   "name": "Signal",
+   "group": "Work",
+   "source": "flathub",
+   "about": "Private messages",
+   "ref": "org.signal.Signal",
+   "day_one": true
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian",
+   "group": "Work",
+   "source": "flathub",
+   "about": "Notes kept as plain files",
+   "ref": "md.obsidian.Obsidian"
+  },
+  {
+   "id": "libreoffice",
+   "name": "LibreOffice",
+   "group": "Work",
+   "source": "flathub",
+   "about": "Documents and spreadsheets",
+   "ref": "org.libreoffice.LibreOffice"
+  },
+  {
+   "id": "obs",
+   "name": "OBS Studio",
+   "group": "Work",
+   "source": "flathub",
+   "about": "Screen recording",
+   "ref": "com.obsproject.Studio"
+  },
+  {
+   "id": "vlc",
+   "name": "VLC",
+   "group": "Work",
+   "source": "flathub",
+   "about": "Video player",
+   "ref": "org.videolan.VLC"
+  },
+  {
+   "id": "keepassxc",
+   "name": "KeePassXC",
+   "group": "Work",
+   "source": "flathub",
+   "about": "Passwords in an encrypted file you keep",
+   "ref": "org.keepassxc.KeePassXC"
+  },
+  {
+   "id": "bitwarden",
+   "name": "Bitwarden",
+   "group": "Work",
+   "source": "flathub",
+   "about": "Passwords synced between devices",
+   "ref": "com.bitwarden.desktop"
+  },
+  {
+   "id": "burp",
+   "name": "Burp Suite Community",
+   "group": "Security",
+   "source": "flathub",
+   "about": "Web security testing",
+   "ref": "net.portswigger.BurpSuite-Community"
+  },
+  {
+   "id": "zap",
+   "name": "ZAP",
+   "group": "Security",
+   "source": "flathub",
+   "about": "Web security testing, open source",
+   "ref": "org.zaproxy.ZAP"
+  },
+  {
+   "id": "wireshark",
+   "name": "Wireshark",
+   "group": "Security",
+   "source": "flathub",
+   "about": "Reads network captures",
+   "ref": "org.wireshark.Wireshark"
+  },
+  {
+   "id": "ghidra",
+   "name": "Ghidra",
+   "group": "Security",
+   "source": "flathub",
+   "about": "Takes compiled programs apart",
+   "ref": "org.ghidra_sre.Ghidra"
+  },
+  {
+   "id": "gqrx",
+   "name": "Gqrx",
+   "group": "Security",
+   "source": "flathub",
+   "about": "Software radio receiver",
+   "ref": "dk.gqrx.gqrx"
+  }
+ ]
+}

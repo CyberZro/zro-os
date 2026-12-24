@@ -1,0 +1,8 @@
+@page :first { margin: 0; background: #050507; @bottom-left { content: none; } @bottom-right { content: none; } }
+.cover { height: 279mm; margin: 0; padding: 24mm 18mm 20mm; background: #050507; color: #F5F5F7; break-after: page; position: relative; }
+.cover .lockup { width: 88mm; margin-left: -4mm; }
+.covertext { position: absolute; left: 18mm; right: 18mm; top: 112mm; }
+.cover h1 { font-size: 34pt; font-weight: 600; line-height: 1.08; max-width: 160mm; margin-bottom: 12mm; }
+.cover .facts { width: 110mm; }
+.cover .facts th { color: #A1A1B0; } .cover .facts th, .cover .facts td { border-bottom-color: #242430; }
+.cover .sample { position: absolute; left: 18mm; bottom: 20mm; margin: 0; color: #E7C46A; border-color: #D4AF37; }

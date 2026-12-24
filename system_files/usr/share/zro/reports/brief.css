@@ -1,0 +1,9 @@
+@page { margin: 18mm 20mm 20mm; }
+body { font-size: 10.5pt; }
+.top { display: flex; gap: 7mm; align-items: center; margin-bottom: 8mm; }
+.top .mark { width: 28mm; height: 28mm; background: #050507; padding: 2.5mm; }
+.top h1 { font-size: 24pt; }
+.lead { margin-bottom: 4mm; } .lead p { font-size: 12.5pt; line-height: 1.5; }
+.decide td:first-child { width: 24mm; } .decide td:nth-child(3) { width: 58mm; } .decide td:last-child { width: 26mm; }
+.decide p { margin: 1mm 0 0; } .decide td:nth-child(3) p { margin: 0; }
+h2 { font-size: 15pt; margin-bottom: 3mm; }

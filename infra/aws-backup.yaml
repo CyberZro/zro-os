@@ -1,0 +1,73 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Private storage for CyberZro encrypted backups, and one user that can only reach it.
+
+Resources:
+  Backups:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      # Deleted or overwritten backups can be recovered for 14 days, for example after ransomware.
+      # This also means deleted client files leave the cloud copy up to 14 days later.
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: remove-deleted-files
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 14
+            ExpiredObjectDeleteMarker: true
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 2
+
+  BackupsPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Backups
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: EncryptedConnectionsOnly
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource: [!GetAtt Backups.Arn, !Sub "${Backups.Arn}/*"]
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  BackupUser:
+    Type: AWS::IAM::User
+    Properties:
+      Policies:
+        - PolicyName: only-the-backup-bucket
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:ListBucket, s3:GetBucketLocation]
+                Resource: !GetAtt Backups.Arn
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub "${Backups.Arn}/*"
+
+Outputs:
+  BackupAddress:
+    Description: Paste this into "zro backup setup" when it asks for the cloud place.
+    Value: !Sub "s3:https://s3.${AWS::Region}.amazonaws.com/${Backups}"
+  UserName:
+    Description: In IAM, open this user, choose Security credentials, and create an access key.
+    Value: !Ref BackupUser

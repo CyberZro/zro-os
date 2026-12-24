@@ -1,0 +1,8 @@
+[Unit]
+Description=CyberZro daily report
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/zro brief run
+Nice=10
+IOSchedulingClass=idle

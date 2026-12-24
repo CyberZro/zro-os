@@ -1,0 +1,37 @@
+[Plymouth Theme]
+Name=CyberZro
+Description=CyberZro mark on a dark screen
+ModuleName=two-step
+
+[two-step]
+Font=IBM Plex Sans 12
+TitleFont=IBM Plex Sans 24
+ImageDir=/usr/share/plymouth/themes/cyberzro
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.7
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.6
+HorizontalAlignment=.5
+VerticalAlignment=.7
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.42
+Transition=none
+BackgroundStartColor=0x050507
+BackgroundEndColor=0x050507
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing updates
+SubTitle=Do not turn off your computer

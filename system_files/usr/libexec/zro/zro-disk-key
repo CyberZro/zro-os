@@ -1,0 +1,40 @@
+#!/usr/bin/bash
+# Adds a FIDO2 security key as a second way to unlock the system drive. The password keeps working.
+set -euo pipefail
+
+if [[ $EUID -ne 0 ]]; then
+    echo "Use: zro security disk-key" >&2
+    exit 1
+fi
+
+mapper=$(findmnt -nvo SOURCE /sysroot 2>/dev/null || findmnt -nvo SOURCE /)
+name=$(lsblk -nrspo NAME,TYPE "$mapper" | awk '$2 == "crypt" { print $1; exit }')
+if [[ -z $name ]]; then
+    echo "The system drive is not encrypted, so there is nothing to unlock with a key." >&2
+    exit 1
+fi
+device=$(cryptsetup status "$name" | awk '$1 == "device:" { print $2 }')
+uuid=$(cryptsetup luksUUID "$device")
+echo "System drive: $device ($uuid)"
+
+if [[ $(systemd-cryptenroll --fido2-device=list 2>/dev/null | wc -l) -lt 2 ]]; then
+    echo "Plug in your security key and run this again." >&2
+    exit 1
+fi
+
+if ! systemd-cryptenroll "$device" | grep -qw recovery; then
+    echo
+    echo "Step 1 of 2: recovery key. Write it on paper and keep it away from this PC."
+    systemd-cryptenroll --recovery-key "$device"
+    read -rp "Type yes once it is written down: " answer
+    [[ $answer == yes ]] || { echo "Stopped. Run this again when you are ready." >&2; exit 1; }
+fi
+
+echo
+echo "Step 2 of 2: security key. Enter your disk password, then the key's PIN, then touch it."
+systemd-cryptenroll --fido2-device=auto --fido2-with-client-pin=yes --fido2-with-user-presence=yes "$device"
+rpm-ostree kargs --append-if-missing="rd.luks.options=$uuid=fido2-device=auto,token-timeout=15s"
+
+echo
+echo "Done. After a restart, use the key or wait 15 seconds and type the password."
+echo "To add a spare key, plug it in and run this again."

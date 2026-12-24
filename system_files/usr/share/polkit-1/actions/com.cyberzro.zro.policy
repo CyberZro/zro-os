@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>CyberZro</vendor>
+  <action id="com.cyberzro.zro.approve">
+    <description>Approve one high-risk assistant action</description>
+    <message>Zro wants to do this. Enter your password only if you asked for it: $(command_line)</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/zro/zro-approve</annotate>
+  </action>
+  <action id="com.cyberzro.zro.vpn">
+    <description>Change the VPN or its kill switch</description>
+    <message>Enter your password to change the VPN: $(command_line)</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/zro/zro-vpn</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,11 @@
+@page { margin: 16mm 15mm 18mm; }
+body { font-size: 9pt; line-height: 1.42; }
+.top { display: flex; gap: 6mm; align-items: flex-start; border-bottom: 1.2pt solid #121218; padding-bottom: 5mm; margin-bottom: 5mm; }
+.top .mark { width: 26mm; height: 26mm; background: #050507; padding: 2.5mm; }
+.top > div { flex: 1; } .top h1 { font-size: 18pt; } .top .facts { width: 68mm; font-size: 8pt; }
+.top .facts th { width: 20mm; } .top .facts th, .top .facts td { padding: .8mm 0; }
+h2 { font-size: 13pt; margin-bottom: 2.5mm; } h3 { font-size: 11pt; } h4 { font-size: 9pt; margin-top: 3mm; }
+.counts { margin: 0 0 4mm; } .counts b { font-size: 14pt; }
+th, td { padding-top: 1.2mm; padding-bottom: 1.2mm; }
+.two { display: flex; gap: 10mm; } .two > div { flex: 1; }
+.finding { margin-bottom: 7mm; }

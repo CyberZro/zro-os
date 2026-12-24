@@ -1,0 +1,7 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {"Authors": [{"Name": "CyberZro"}], "Description": "CyberZro dark desktop", "Id": "com.cyberzro.zro.desktop", "License": "Apache-2.0", "Name": "CyberZro", "Version": "0.1"},
+  "X-KDE-ParentApp": "",
+  "X-Plasma-MainScript": "defaults",
+  "X-Plasma-RootContainmentLayout": "org.kde.plasma.desktop-layout.js"
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CyberZro Setup
+Comment=Apps, sign-ins, VPN and backups
+Exec=konsole --hold -e /usr/bin/zro setup
+Icon=cyberzro
+Terminal=false
+Categories=System;

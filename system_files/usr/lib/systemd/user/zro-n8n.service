@@ -1,0 +1,15 @@
+[Unit]
+Description=n8n automation, only reachable from this PC
+Documentation=https://docs.n8n.io/deploy/host-n8n
+
+[Service]
+# Checks for a new version at every start, because n8n gets frequent security fixes. Data is part of the home backup.
+ExecStartPre=/usr/bin/mkdir -p %h/.local/share/zro/n8n
+ExecStart=/usr/bin/podman run --rm --replace --pull=newer --name=zro-n8n --userns=keep-id:uid=1000,gid=1000 \
+  --publish=127.0.0.1:5678:5678 --volume=%h/.local/share/zro/n8n:/home/node/.n8n:Z \
+  --env=N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true --env=N8N_DIAGNOSTICS_ENABLED=false \
+  docker.io/n8nio/n8n:stable
+ExecStop=/usr/bin/podman stop --time=20 zro-n8n
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=10

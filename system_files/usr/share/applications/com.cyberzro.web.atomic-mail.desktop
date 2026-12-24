@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Atomic Mail
+Comment=Email
+Exec=flatpak run com.brave.Browser --app=https://atomicmail.io/app
+Icon=internet-mail
+Terminal=false
+Categories=Network;

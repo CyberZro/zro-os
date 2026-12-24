@@ -1,0 +1,31 @@
+#!/usr/bin/python3 -I
+"""Runs as root after polkit has checked the user's password. Records one approval.
+
+The assistant cannot create these files, so the guard can tell a real approval from a fake one.
+"""
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path("/run/zro/grants")
+
+
+def main() -> int:
+    if os.geteuid() != 0 or "PKEXEC_UID" not in os.environ:
+        print("This is started by the Command Center.", file=sys.stderr)
+        return 1
+    if len(sys.argv) != 4 or not re.fullmatch(r"[0-9a-f]{12}", sys.argv[1]) or not re.fullmatch(r"[0-9a-f]{64}", sys.argv[2]):
+        print("Unexpected request.", file=sys.stderr)
+        return 2
+    os.umask(0o022)
+    folder = ROOT / str(int(os.environ["PKEXEC_UID"]))
+    folder.mkdir(parents=True, exist_ok=True)
+    fd = os.open(folder / sys.argv[1], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+    with os.fdopen(fd, "w") as handle:
+        handle.write(sys.argv[2] + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

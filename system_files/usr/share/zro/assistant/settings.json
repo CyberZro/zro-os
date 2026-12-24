@@ -1,0 +1,59 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/libexec/zro/zro-guard",
+            "timeout": 3900,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable",
+    "deny": ["Read(~/.ssh/**)", "Read(~/.gnupg/**)", "Read(~/.aws/**)", "Read(~/.azure/**)", "Read(~/.claude/**)", "Read(~/.local/share/zro/**)", "Read(~/.local/share/kwalletd/**)"]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": false,
+    "excludedCommands": ["zro *"],
+    "filesystem": {
+      "allowWrite": ["~/Zro", "~/Projects"]
+    },
+    "network": {
+      "allowedDomains": ["github.com", "*.githubusercontent.com", "registry.npmjs.org", "pypi.org", "files.pythonhosted.org", "crates.io", "static.crates.io", "index.crates.io", "proxy.golang.org", "sum.golang.org"]
+    },
+    "credentials": {
+      "files": [
+        {"path": "~/.ssh", "mode": "deny"},
+        {"path": "~/.gnupg", "mode": "deny"},
+        {"path": "~/.aws", "mode": "deny"},
+        {"path": "~/.azure", "mode": "deny"},
+        {"path": "~/.kube", "mode": "deny"},
+        {"path": "~/.config/gh", "mode": "deny"},
+        {"path": "~/.codex", "mode": "deny"},
+        {"path": "~/.antigravity", "mode": "deny"},
+        {"path": "~/.local/share/zro", "mode": "deny"},
+        {"path": "~/.local/share/kwalletd", "mode": "deny"},
+        {"path": "~/.mozilla", "mode": "deny"},
+        {"path": "~/.var/app", "mode": "deny"},
+        {"path": "~/.npmrc", "mode": "deny"},
+        {"path": "~/.netrc", "mode": "deny"}
+      ],
+      "envVars": [
+        {"name": "ANTHROPIC_API_KEY", "mode": "deny"},
+        {"name": "GITHUB_TOKEN", "mode": "deny"},
+        {"name": "GH_TOKEN", "mode": "deny"},
+        {"name": "AWS_SECRET_ACCESS_KEY", "mode": "deny"}
+      ]
+    }
+  },
+  "cleanupPeriodDays": 90,
+  "includeCoAuthoredBy": false
+}

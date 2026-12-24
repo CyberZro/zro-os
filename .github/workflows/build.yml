@@ -1,0 +1,78 @@
+name: Build system
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  schedule:
+    - cron: "20 9 * * 1,4" # Monday and Thursday. Picks up new Aurora versions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install what the tests use
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fuse3 gocryptfs nftables python3-pytest python3-venv restic shellcheck weasyprint
+          sudo modprobe -a fuse nf_tables veth
+          sudo npm install --global @anthropic-ai/claude-code
+      - name: Check scripts
+        run: shellcheck --severity=warning build_files/*.sh tests/link.sh
+      - name: Run the tests
+        run: |
+          bash tests/link.sh
+          python3 -m pytest -q tests/
+
+  image:
+    name: Build and publish
+    needs: test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Free disk space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+      - name: Build
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/zro-os" >> "$GITHUB_ENV"
+          podman build --pull=newer --tag localhost/zro-os:latest \
+            --label org.opencontainers.image.title="CyberZro OS" \
+            --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            --label org.opencontainers.image.version="$(date -u +%Y%m%d)" .
+      # Smaller downloads for later updates. The system is still complete if this step runs out of space.
+      - name: Split into layers
+        continue-on-error: true
+        run: bash build_files/host/split.sh localhost/zro-os:latest
+      - name: Publish
+        if: env.PUBLISH == 'true'
+        run: |
+          podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "${{ secrets.GITHUB_TOKEN }}"
+          for tag in "$(date -u +%Y%m%d)" latest; do
+            podman push --retry 3 localhost/zro-os:latest "$IMAGE:$tag"
+          done
+          {
+            echo "Published \`$IMAGE:latest\`."
+            echo
+            echo "If this is the first build, open the package settings and make it public. Then on the PC:"
+            echo
+            echo "    sudo bootc switch $IMAGE:latest"
+          } >> "$GITHUB_STEP_SUMMARY"

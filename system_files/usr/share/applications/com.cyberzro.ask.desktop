@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ask Zro
+Comment=Talk to the assistant in a terminal
+Exec=konsole --hold -e /usr/bin/zro ask
+Icon=cyberzro
+Terminal=false
+Categories=Utility;

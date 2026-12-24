@@ -1,0 +1,177 @@
+#!/usr/bin/python3 -I
+"""Root side of the VPN: one WireGuard tunnel plus a firewall that blocks everything else.
+
+  import      read a WireGuard file from standard input, connect, turn the kill switch on
+  on | off    turn the kill switch on or off
+  pause N     lift the kill switch for N minutes (1 to 60), for hotel sign-in pages
+  boot        load the saved rules before the network starts
+"""
+import configparser
+import ipaddress
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+RULES = Path("/etc/zro/killswitch.nft")
+STATE = Path("/run/zro/vpn.json")
+NAME = "zrovpn"
+PRIVATE4 = "10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 255.255.255.255"
+PRIVATE6 = "fe80::/10, fc00::/7, ff00::/8"
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    sys.exit(1)
+
+
+def run(*args, check=True, stdin=None):
+    result = subprocess.run(args, input=stdin, text=True, capture_output=True)
+    if check and result.returncode:
+        fail(f"{args[0]} failed: {(result.stderr or result.stdout).strip()}")
+    return result
+
+
+def ruleset(address, port):
+    family = "ip6" if ipaddress.ip_address(address).version == 6 else "ip"
+    return f"""table inet zro_killswitch {{
+  chain output {{
+    type filter hook output priority filter; policy drop;
+    oifname "lo" accept
+    oifname "{NAME}" accept
+    {family} daddr {address} udp dport {port} accept
+    udp sport 68 udp dport 67 accept
+    udp sport 546 udp dport 547 accept
+    icmpv6 type {{ nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert }} accept
+    meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} drop
+    ip daddr {{ {PRIVATE4} }} accept
+    ip6 daddr {{ {PRIVATE6} }} accept
+  }}
+  chain forward {{
+    type filter hook forward priority filter; policy drop;
+    oifname "{NAME}" accept
+    iifname "{NAME}" ct state established,related accept
+    meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} drop
+    ip daddr {{ {PRIVATE4} }} accept
+    ip6 daddr {{ {PRIVATE6} }} accept
+  }}
+}}
+"""
+
+
+def parse(text):
+    """Check the file and return (clean text, endpoint address, port)."""
+    if len(text) > 20000:
+        fail("That file is too large to be a WireGuard configuration.")
+    if re.search(r"^\s*(pre|post)(up|down)\s*=", text, re.I | re.M):
+        fail("That file contains commands to run as administrator (PostUp or similar). Remove those lines first.")
+    if len(re.findall(r"^\s*\[peer\]", text, re.I | re.M)) != 1:
+        fail("Use a file with exactly one [Peer] section.")
+    parser = configparser.ConfigParser(interpolation=None, strict=False, delimiters=("=",))
+    try:
+        parser.read_string(text)
+        sections = {k.lower(): parser[k] for k in parser.sections()}
+        endpoint, routes = sections["peer"]["endpoint"], sections["peer"]["allowedips"]
+        sections["interface"]["privatekey"]
+    except (configparser.Error, KeyError):
+        fail("That does not look like a WireGuard file.")
+    if "0.0.0.0/0" not in routes.replace(" ", "").split(","):
+        fail("This file does not send all traffic through the VPN (AllowedIPs needs 0.0.0.0/0).")
+    match = re.fullmatch(r"\[?([0-9A-Za-z.:-]+?)\]?:(\d{1,5})", endpoint.strip())
+    if not match or not 0 < int(match.group(2)) < 65536:
+        fail("The Endpoint line is not valid.")
+    host, port = match.group(1), int(match.group(2))
+    try:
+        address = str(ipaddress.ip_address(host))
+    except ValueError:
+        try:
+            address = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_DGRAM)[0][4][0]
+        except OSError:
+            fail(f"{host} could not be looked up. If the kill switch is on, pause it first: zro vpn pause 5")
+    # Use the number, because name lookups are blocked until the tunnel is up.
+    shown = f"[{address}]" if ":" in address else address
+    clean = re.sub(r"^(\s*Endpoint\s*=).*$", rf"\1 {shown}:{port}", text, flags=re.I | re.M)
+    return clean, address, port
+
+
+def switch_on():
+    if not RULES.exists():
+        fail("No VPN is set up yet. Run: zro vpn import FILE")
+    # One transaction: at no point is there a gap without rules.
+    run("nft", "-f", "-", stdin="table inet zro_killswitch\ndelete table inet zro_killswitch\n" + RULES.read_text())
+    save(killswitch=True)
+
+
+def switch_off():
+    run("nft", "delete", "table", "inet", "zro_killswitch", check=False)
+
+
+def save(killswitch, paused_until=None):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps({"configured": RULES.exists(), "killswitch": killswitch, "paused_until": paused_until}))
+    STATE.chmod(0o644)
+
+
+def import_tunnel():
+    clean, address, port = parse(sys.stdin.read(20001))
+    rules = ruleset(address, port)
+    run("nft", "-c", "-f", "-", stdin=rules)
+    folder = Path("/run/zro/import")
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    folder.chmod(0o700)
+    source = folder / f"{NAME}.conf"
+    try:
+        source.touch(mode=0o600)
+        source.write_text(clean)
+        run("nmcli", "connection", "delete", NAME, check=False)
+        run("nmcli", "connection", "import", "type", "wireguard", "file", str(source))
+    finally:
+        source.unlink(missing_ok=True)
+    run("nmcli", "connection", "modify", NAME, "connection.autoconnect", "yes", "connection.autoconnect-retries", "0",
+        "ipv4.dns-search", "~.", "ipv4.dns-priority", "-100")
+    RULES.parent.mkdir(parents=True, exist_ok=True)
+    RULES.write_text(rules)
+    RULES.chmod(0o600)
+    switch_on()
+    run("nmcli", "connection", "up", NAME)
+    print("VPN connected. The kill switch is on and stays on after a restart.")
+
+
+def pause(minutes):
+    if not RULES.exists():
+        fail("No VPN is set up yet.")
+    switch_off()
+    run("systemctl", "stop", "zro-vpn-resume.timer", check=False)
+    run("systemd-run", "--quiet", "--unit=zro-vpn-resume", f"--on-active={minutes}min", "/usr/libexec/zro/zro-vpn", "on")
+    save(False, time.strftime("%H:%M", time.localtime(time.time() + minutes * 60)))
+    print(f"Kill switch off for {minutes} minutes. It turns itself back on.")
+
+
+def main():
+    if os.geteuid() != 0:
+        fail("Use: zro vpn")
+    os.umask(0o022)
+    os.environ["PATH"] = "/usr/sbin:/usr/bin"
+    command = sys.argv[1:]
+    if command == ["import"]:
+        import_tunnel()
+    elif command in (["on"], ["boot"]):
+        switch_on()
+        if command == ["on"]:
+            print("Kill switch on.")
+    elif command == ["off"]:
+        switch_off()
+        save(False)
+        print("Kill switch off until you turn it on again or restart.")
+    elif len(command) == 2 and command[0] == "pause" and command[1].isdigit() and 1 <= int(command[1]) <= 60:
+        pause(int(command[1]))
+    else:
+        fail(__doc__)
+
+
+if __name__ == "__main__":
+    main()

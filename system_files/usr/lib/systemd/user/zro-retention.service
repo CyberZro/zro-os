@@ -1,0 +1,8 @@
+[Unit]
+Description=CyberZro case deletion reminder
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/zro retention
+Nice=10
+IOSchedulingClass=idle

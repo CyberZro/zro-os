@@ -1,0 +1,16 @@
+[Unit]
+Description=CyberZro VPN kill switch
+DefaultDependencies=no
+Wants=network-pre.target
+Before=network-pre.target shutdown.target
+After=systemd-tmpfiles-setup.service local-fs.target
+Conflicts=shutdown.target
+ConditionPathExists=/etc/zro/killswitch.nft
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/zro/zro-vpn boot
+
+[Install]
+WantedBy=sysinit.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=CyberZro case deletion reminder, on a schedule
+
+[Timer]
+OnCalendar=*-*-* 09:00
+Persistent=true
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target

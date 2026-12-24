@@ -1,0 +1,6 @@
+enable zro-center.service
+enable zro-brief.timer
+enable zro-backup.timer
+enable zro-retention.timer
+disable zro-ollama.service
+disable zro-n8n.service

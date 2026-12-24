@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CyberZro Command Center
+Comment=Assistant, approvals, cases and system status
+Exec=/usr/bin/zro center
+Icon=cyberzro
+Terminal=false
+Categories=System;Utility;
+Keywords=zro;assistant;approvals;
+X-KDE-Shortcuts=Meta+Z
